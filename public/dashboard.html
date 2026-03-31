@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <a href="addProduct.html">Add Product</a>
+    <h2>My Products</h2>
+    <div id="productList"></div>
+
+    <script>
+        async function fetchProducts() {
+            try {
+                const response = await fetch('/api/products/my-product', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const products = data.product;
+                    const productList = document.getElementById('productList');
+                    productList.innerHTML = '';
+
+                    products.forEach(product => {
+                        const productItem = document.createElement('div');
+                        productItem.innerHTML = `
+                            <h3>${product.productName}</h3>
+                            <p>${product.description}</p>
+                            <p>Price: $${product.price}</p>
+                            <p>Location: ${product.location}</p>
+                            ${product.image ? `<img src="${product.image}" alt="${product.productName}" width=200px>` : ''}
+                        `;
+        
+                        productList.appendChild(productItem);
+                    });
+                } else {
+                    alert('Failed to fetch products');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while fetching products');
+            }
+        }
+
+        fetchProducts();
+    </script>
+</body>
+</html>

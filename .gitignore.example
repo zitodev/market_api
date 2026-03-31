@@ -1,0 +1,4 @@
+JWT_SECRET=your jwt secret key
+JWT_REFRESH_SECRET=your refresh key
+PORT=your port number
+MONGO_URI=your mongo uri
