@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Product | Admin Dashboard</title>
+    <style>
+      :root {
+        --primary: #2457d6;
+        --primary-dark: #1946b5;
+        --background: #f4f6fb;
+        --surface: #ffffff;
+        --text: #182230;
+        --muted: #667085;
+        --border: #e4e7ec;
+        --success-bg: #ecfdf3;
+        --success-text: #027a48;
+        --error-bg: #fef3f2;
+        --error-text: #b42318;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--background);
+        color: var(--text);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .dashboard-shell {
+        min-height: 100vh;
+      }
+
+      .topbar {
+        min-height: 72px;
+        padding: 16px clamp(20px, 5vw, 64px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar h2 {
+        margin: 0;
+        font-size: 19px;
+      }
+      .admin-info {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .main-content {
+        width: min(100% - 32px, 980px);
+        margin: 38px auto;
+      }
+
+      .page-heading {
+        margin-bottom: 24px;
+      }
+      .page-heading h1 {
+        margin: 0 0 8px;
+        font-size: clamp(25px, 4vw, 32px);
+      }
+      .page-heading p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .form-card {
+        padding: clamp(20px, 4vw, 34px);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: 0 8px 28px rgba(16, 24, 40, 0.05);
+      }
+
+      .form-section-title {
+        margin: 0 0 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+        font-size: 19px;
+      }
+
+      #message {
+        display: none;
+        margin-bottom: 20px;
+        padding: 13px 15px;
+        border-radius: 8px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      #message.success-message {
+        display: block;
+        color: var(--success-text);
+        background: var(--success-bg);
+      }
+
+      #message.error-message {
+        display: block;
+        color: var(--error-text);
+        background: var(--error-bg);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+      }
+
+      .form-group {
+        min-width: 0;
+      }
+      .full-width {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 12px 13px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--text);
+        font: inherit;
+        outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(36, 87, 214, 0.12);
+      }
+
+      textarea {
+        min-height: 125px;
+        resize: vertical;
+      }
+      input[type="file"] {
+        padding: 10px;
+      }
+      .help-text {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .image-upload {
+        padding: 18px;
+        border: 1px dashed #b8c2d3;
+        border-radius: 10px;
+        background: #fafbff;
+      }
+
+      .image-upload p {
+        margin: 0 0 7px;
+        font-size: 14px;
+      }
+      .image-upload .help-text {
+        margin-bottom: 14px;
+      }
+
+      #imagePreview {
+        display: none;
+        max-width: 220px;
+        max-height: 180px;
+        margin-top: 15px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        object-fit: contain;
+        background: white;
+      }
+
+      .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+      }
+
+      button {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+      .cancel-btn {
+        color: #344054;
+        background: #f2f4f7;
+      }
+      .submit-btn {
+        color: #fff;
+        background: var(--primary);
+      }
+      .submit-btn:hover:not(:disabled) {
+        background: var(--primary-dark);
+      }
+
+      @media (max-width: 640px) {
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .main-content {
+          margin-top: 26px;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .full-width {
+          grid-column: auto;
+        }
+        .form-actions {
+          flex-direction: column-reverse;
+        }
+        .form-actions button {
+          width: 100%;
+        }
+      }
+      a {
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <header class="topbar">
+        <h2>Admin Dashboard</h2>
+        <div class="admin-info">
+          <a href="adminDashboard.html">Back To Dashboard</a>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="page-heading">
+          <h1>Add New Product</h1>
+          <p>
+            Add a new product to your store and make it available to customers.
+          </p>
+        </section>
+
+        <section class="form-card">
+          <h2 class="form-section-title">Product Information</h2>
+
+          <div id="message" role="alert" aria-live="polite"></div>
+
+          <form id="addProductForm" enctype="multipart/form-data">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="name">Product Name *</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="productName"
+                  placeholder="Enter product name"
+                  maxlength="100"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="price">Product Price (₦) *</label>
+                <input
+                  type="number"
+                  id="price"
+                  name="price"
+                  placeholder="e.g. 25000"
+                  min="0.01"
+                  step="0.01"
+                  required
+                />
+              </div>
+
+              <div class="form-group full-width">
+                <label for="description">Product Description *</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  placeholder="Describe your product..."
+                  required
+                ></textarea>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="location">Product Location *</label>
+                <input
+                  type="text"
+                  id="location"
+                  name="location"
+                  placeholder="Enter product location"
+                  required
+                />
+              </div>
+
+              <div class="form-group full-width">
+                <label for="image">Product Image</label>
+                <div class="image-upload">
+                  <p>Choose a clear image of your product</p>
+                  <p class="help-text">
+                    Supported formats: JPG, PNG, WEBP. Maximum size: 5 MB.
+                  </p>
+                  <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept="image/jpeg,image/png,image/webp"
+                  />
+                  <img id="imagePreview" alt="Selected product preview" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="reset" class="cancel-btn" id="clearBtn">
+                Clear Form
+              </button>
+              <button type="submit" class="submit-btn" id="submitBtn">
+                Add Product
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+    <script src="api.js"></script>
+    <script>
+      // Change this base URL when your backend is deployed.
+
+      const form = document.getElementById("addProductForm");
+      const imageInput = document.getElementById("image");
+      const imagePreview = document.getElementById("imagePreview");
+      const messageBox = document.getElementById("message");
+      const submitBtn = document.getElementById("submitBtn");
+      const clearBtn = document.getElementById("clearBtn");
+
+      function showMessage(message, type) {
+        messageBox.textContent = message;
+        messageBox.className =
+          type === "success" ? "success-message" : "error-message";
+      }
+
+      function clearMessage() {
+        messageBox.textContent = "";
+        messageBox.className = "";
+      }
+
+      imageInput.addEventListener("change", () => {
+        clearMessage();
+        const file = imageInput.files[0];
+
+        if (!file) {
+          imagePreview.removeAttribute("src");
+          imagePreview.style.display = "none";
+          return;
+        }
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        const maxSize = 5 * 1024 * 1024;
+
+        if (!allowedTypes.includes(file.type)) {
+          imageInput.value = "";
+          imagePreview.removeAttribute("src");
+          imagePreview.style.display = "none";
+          showMessage("Please select a JPG, PNG, or WEBP image.", "error");
+          return;
+        }
+
+        if (file.size > maxSize) {
+          imageInput.value = "";
+          imagePreview.removeAttribute("src");
+          imagePreview.style.display = "none";
+          showMessage("The image must not exceed 5 MB.", "error");
+          return;
+        }
+
+        imagePreview.src = URL.createObjectURL(file);
+        imagePreview.style.display = "block";
+      });
+
+      clearBtn.addEventListener("click", () => {
+        clearMessage();
+        imagePreview.removeAttribute("src");
+        imagePreview.style.display = "none";
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearMessage();
+
+        const productName = document.getElementById("name").value.trim();
+        const description = document.getElementById("description").value.trim();
+        const price = Number(document.getElementById("price").value);
+        const location = document.getElementById("location").value.trim();
+
+        if (
+          !productName ||
+          !description ||
+          !location ||
+          !Number.isFinite(price) ||
+          price <= 0
+        ) {
+          showMessage(
+            "Please provide a valid name, description, price, and location.",
+            "error",
+          );
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("productName", productName);
+        formData.append("description", description);
+        formData.append("price", String(price));
+        formData.append("location", location);
+
+        if (imageInput.files[0]) {
+          formData.append("image", imageInput.files[0]);
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Adding Product...";
+
+        try {
+          const response = await apiFetch(`${API_URL}/create-product`, {
+            method: "POST",
+            credentials: "include",
+            body: formData,
+          });
+
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            if (response.status === 401 || response.status === 403) {
+              throw new Error(
+                data.message ||
+                  "You are not authorized. Please sign in with an admin or seller account.",
+              );
+            }
+            throw new Error(data.message || "Failed to add product.");
+          }
+
+          showMessage(data.message || "Product added successfully!", "success");
+          form.reset();
+          imagePreview.removeAttribute("src");
+          imagePreview.style.display = "none";
+
+          // Change this destination if your admin dashboard uses another filename.
+          window.setTimeout(() => {
+            window.location.href = "dashboard.html";
+          }, 1200);
+        } catch (error) {
+          console.error("Add Product Error:", error);
+          showMessage(
+            error.message || "An error occurred while adding the product.",
+            "error",
+          );
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Add Product";
+        }
+      });
+    </script>
+  </body>
+</html>

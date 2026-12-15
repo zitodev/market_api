@@ -8,7 +8,7 @@
     "dev": "nodemon app.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Azuama Odinaka Maximus",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",

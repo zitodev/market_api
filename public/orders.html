@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orders Management | ShopEase</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+
+      body {
+        background: #f5f7fb;
+        color: #1e293b;
+      }
+
+      .dashboard {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 250px;
+        background: #172554;
+        color: white;
+        padding: 28px 18px;
+        flex-shrink: 0;
+      }
+
+      .logo {
+        font-size: 25px;
+        font-weight: 800;
+        margin-bottom: 45px;
+      }
+
+      .logo span {
+        color: #38bdf8;
+      }
+
+      .sidebar-title {
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin: 25px 12px 12px;
+        text-transform: uppercase;
+      }
+
+      .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #cbd5e1;
+        text-decoration: none;
+        padding: 13px 14px;
+        margin-bottom: 7px;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: 0.2s;
+      }
+
+      .sidebar a:hover,
+      .sidebar a.active {
+        background: #2563eb;
+        color: white;
+      }
+
+      /* Main */
+      .main-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .topbar {
+        background: white;
+        padding: 18px 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .topbar h3 {
+        font-size: 17px;
+      }
+
+      .admin-profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      .admin-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #dbeafe;
+        color: #1d4ed8;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+
+      .content {
+        padding: 32px;
+        max-width: 1500px;
+        margin: auto;
+      }
+
+      .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+      }
+
+      .page-heading h1 {
+        font-size: 26px;
+        margin-bottom: 7px;
+      }
+
+      .page-heading p {
+        color: #64748b;
+        font-size: 14px;
+      }
+
+      .refresh-btn {
+        background: #2563eb;
+        color: white;
+        padding: 11px 17px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .refresh-btn:hover {
+        background: #1d4ed8;
+      }
+
+      /* Statistics */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 28px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 23px;
+        border-radius: 12px;
+        border: 1px solid #e8edf5;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+      }
+
+      .stat-card p {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 12px;
+      }
+
+      .stat-card h2 {
+        font-size: 28px;
+        font-weight: 750;
+      }
+
+      .stat-card .stat-description {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 8px;
+      }
+
+      /* Orders table */
+      .orders-card {
+        background: white;
+        border: 1px solid #e8edf5;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+      }
+
+      .orders-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+
+      .orders-header h2 {
+        font-size: 18px;
+      }
+
+      .filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .search-input,
+      .status-filter {
+        padding: 11px 13px;
+        border: 1px solid #dbe2ea;
+        border-radius: 8px;
+        outline: none;
+        font-size: 13px;
+        background: white;
+      }
+
+      .search-input {
+        width: 260px;
+      }
+
+      .search-input:focus,
+      .status-filter:focus {
+        border-color: #2563eb;
+      }
+
+      .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        min-width: 950px;
+        border-collapse: collapse;
+      }
+
+      th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: left;
+        padding: 15px 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+      }
+
+      td {
+        padding: 16px 13px;
+        border-bottom: 1px solid #edf0f5;
+        font-size: 13px;
+        vertical-align: middle;
+      }
+
+      tbody tr:hover {
+        background: #fafcff;
+      }
+
+      .order-id {
+        color: #2563eb;
+        font-weight: 700;
+      }
+
+      .customer-name {
+        font-weight: 600;
+        color: #334155;
+      }
+
+      .customer-email {
+        display: block;
+        font-size: 11px;
+        color: #94a3b8;
+        margin-top: 5px;
+      }
+
+      .product-list {
+        line-height: 1.8;
+        color: #475569;
+        min-width: 150px;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: capitalize;
+        white-space: nowrap;
+      }
+
+      .status.paid,
+      .status.delivered,
+      .status.completed,
+      .status.success {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .status.pending,
+      .status.processing {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .status.cancelled,
+      .status.failed,
+      .status.refunded {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .status.unknown {
+        background: #f1f5f9;
+        color: #64748b;
+      }
+
+      /* Pagination */
+      .pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 24px;
+      }
+
+      .pagination p {
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      .pagination-buttons {
+        display: flex;
+        gap: 9px;
+      }
+
+      .page-btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 7px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+      }
+
+      .page-btn:disabled {
+        background: #cbd5e1;
+        cursor: not-allowed;
+      }
+
+      /* Messages */
+      .message {
+        display: none;
+        padding: 13px 15px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        font-size: 13px;
+      }
+
+      .message.error {
+        display: block;
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .loading-state,
+      .empty-state {
+        text-align: center;
+        padding: 45px 15px;
+        color: #64748b;
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          width: 75px;
+          padding: 20px 9px;
+        }
+
+        .logo {
+          font-size: 17px;
+        }
+
+        .sidebar-title,
+        .sidebar a span {
+          display: none;
+        }
+
+        .sidebar a {
+          justify-content: center;
+          padding: 14px 5px;
+        }
+
+        .stats-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .content {
+          padding: 20px 12px;
+        }
+
+        .topbar {
+          padding: 16px 13px;
+        }
+
+        .topbar h3 {
+          font-size: 14px;
+        }
+
+        .admin-profile span {
+          display: none;
+        }
+
+        .page-heading h1 {
+          font-size: 22px;
+        }
+
+        .stats-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .stat-card {
+          padding: 18px;
+        }
+
+        .orders-card {
+          padding: 15px 10px;
+        }
+
+        .orders-header {
+          align-items: stretch;
+        }
+
+        .filters {
+          width: 100%;
+        }
+
+        .search-input,
+        .status-filter {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body style="visibility: hidden">
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">Shop<span>Ease</span></div>
+
+        <p class="sidebar-title">Main Menu</p>
+
+        <a href="adminDashboard.html">▦ <span>Dashboard</span></a>
+        <a href="add-product.html">＋ <span>Add Product</span></a>
+        <a href="products.html">▤ <span>All Products</span></a>
+        <a href="admin-orders.html" class="active">▣ <span>Orders</span></a>
+        <a href="index.html">⌂ <span>Visit Store</span></a>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <h3>Order Management</h3>
+
+          <div class="admin-profile">
+            <div class="admin-avatar">A</div>
+            <span>Administrator</span>
+          </div>
+        </header>
+
+        <section class="content">
+          <div class="page-heading">
+            <div>
+              <h1>Orders Overview</h1>
+              <p>Monitor and manage customer orders from your store.</p>
+            </div>
+
+            <button class="refresh-btn" id="refreshBtn">
+              ↻ Refresh Orders
+            </button>
+          </div>
+
+          <!-- Statistics -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <p>Total Orders</p>
+              <h2 id="totalOrders">0</h2>
+              <div class="stat-description">All recorded orders</div>
+            </div>
+
+            <div class="stat-card">
+              <p>Orders on This Page</p>
+              <h2 id="pageOrders">0</h2>
+              <div class="stat-description">Currently displayed</div>
+            </div>
+
+            <div class="stat-card">
+              <p>Paid Orders on This Page</p>
+              <h2 id="paidOrders">0</h2>
+              <div class="stat-description">Based on payment status</div>
+            </div>
+          </div>
+
+          <!-- Orders -->
+          <div class="orders-card">
+            <div class="orders-header">
+              <h2>All Orders</h2>
+
+              <div class="filters">
+                <input
+                  type="search"
+                  id="searchInput"
+                  class="search-input"
+                  placeholder="Search order or customer..."
+                />
+
+                <select id="statusFilter" class="status-filter">
+                  <option value="all">All Payment Statuses</option>
+                  <option value="paid">Paid</option>
+                  <option value="pending">Pending</option>
+                  <option value="failed">Failed</option>
+                  <option value="refunded">Refunded</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="message" class="message" role="alert"></div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Products</th>
+                    <th>Total Amount</th>
+                    <th>Order Status</th>
+                    <th>Payment</th>
+                    <th>Order Date</th>
+                  </tr>
+                </thead>
+
+                <tbody id="ordersTable">
+                  <tr>
+                    <td colspan="7" class="loading-state">Loading orders...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <p id="pageInfo">Page 1 of 1</p>
+
+              <div class="pagination-buttons">
+                <button class="page-btn" id="prevBtn" disabled>Previous</button>
+
+                <button class="page-btn" id="nextBtn" disabled>Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const AUTH_URL = "http://localhost:3000/api/auth";
+
+      // Assumes your order router is mounted at /api/orders.
+      const ORDERS_URL = "http://localhost:3000/api/products/get-orders";
+
+      const ordersTable = document.getElementById("ordersTable");
+      const totalOrders = document.getElementById("totalOrders");
+      const pageOrders = document.getElementById("pageOrders");
+      const paidOrders = document.getElementById("paidOrders");
+      const pageInfo = document.getElementById("pageInfo");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const searchInput = document.getElementById("searchInput");
+      const statusFilter = document.getElementById("statusFilter");
+      const message = document.getElementById("message");
+      const refreshBtn = document.getElementById("refreshBtn");
+
+      let currentPage = 1;
+      const limit = 10;
+      let totalPages = 1;
+      let allOrders = [];
+
+      // Reusable request with token refresh
+      let refreshPromise = null;
+
+      async function refreshAccessToken() {
+        if (!refreshPromise) {
+          refreshPromise = fetch(`${AUTH_URL}/refresh-token`, {
+            method: "POST",
+            credentials: "include",
+          })
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error("Session expired");
+              }
+
+              return response;
+            })
+            .finally(() => {
+              refreshPromise = null;
+            });
+        }
+
+        return refreshPromise;
+      }
+
+      async function apiFetch(url, options = {}) {
+        let response = await fetch(url, {
+          ...options,
+          credentials: "include",
+        });
+
+        if (response.status === 401) {
+          await refreshAccessToken();
+
+          response = await fetch(url, {
+            ...options,
+            credentials: "include",
+          });
+        }
+
+        return response;
+      }
+
+      // Protect admin page
+      async function checkAdminAccess() {
+        try {
+          const response = await apiFetch(`${AUTH_URL}/profile`);
+
+          if (!response.ok) {
+            window.location.replace("login.html");
+            return false;
+          }
+
+          const data = await response.json();
+          const user = data.user || data;
+
+          if (user.role !== "admin") {
+            window.location.replace("products.html");
+            return false;
+          }
+
+          document.body.style.visibility = "visible";
+          return true;
+        } catch (error) {
+          console.error("Authentication error:", error);
+          window.location.replace("login.html");
+          return false;
+        }
+      }
+
+      function formatPrice(amount) {
+        return new Intl.NumberFormat("en-NG", {
+          style: "currency",
+          currency: "NGN",
+        }).format(Number(amount) || 0);
+      }
+
+      function formatDate(date) {
+        if (!date) return "N/A";
+
+        const parsedDate = new Date(date);
+
+        if (Number.isNaN(parsedDate.getTime())) return "N/A";
+
+        return parsedDate.toLocaleDateString("en-NG", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      function getStatusClass(status) {
+        const allowed = [
+          "paid",
+          "delivered",
+          "completed",
+          "success",
+          "pending",
+          "processing",
+          "cancelled",
+          "failed",
+          "refunded",
+        ];
+
+        const normalized = String(status || "unknown").toLowerCase();
+
+        return allowed.includes(normalized) ? normalized : "unknown";
+      }
+
+      function createCell(text, className = "") {
+        const cell = document.createElement("td");
+        cell.textContent = text;
+
+        if (className) {
+          cell.className = className;
+        }
+
+        return cell;
+      }
+
+      function createBadge(status) {
+        const badge = document.createElement("span");
+
+        badge.className = `status ${getStatusClass(status)}`;
+        badge.textContent = status || "Unknown";
+
+        return badge;
+      }
+
+      function renderOrders(orders) {
+        ordersTable.replaceChildren();
+
+        if (!orders.length) {
+          const row = document.createElement("tr");
+          const cell = createCell("No orders found.", "empty-state");
+
+          cell.colSpan = 7;
+          row.appendChild(cell);
+          ordersTable.appendChild(row);
+          return;
+        }
+
+        orders.forEach((order) => {
+          const row = document.createElement("tr");
+
+          const customer = order.user || {};
+          const products = Array.isArray(order.items) ? order.items : [];
+
+          // Order ID
+          row.appendChild(
+            createCell(
+              order._id ? order._id.slice(-8).toUpperCase() : "N/A",
+              "order-id",
+            ),
+          );
+
+          // Customer details
+          const customerCell = document.createElement("td");
+
+          const name = document.createElement("div");
+          name.className = "customer-name";
+          name.textContent = customer.name || "Unknown customer";
+
+          const email = document.createElement("span");
+          email.className = "customer-email";
+          email.textContent = customer.email || "";
+
+          customerCell.append(name, email);
+          row.appendChild(customerCell);
+
+          // Products
+          const productCell = document.createElement("td");
+          productCell.className = "product-list";
+
+          if (products.length) {
+            products.forEach((item) => {
+              const product = item.product || {};
+              const line = document.createElement("div");
+
+              line.textContent = `${product.productName || "Product unavailable"} × ${Number(item.quantity) || 0}`;
+
+              productCell.appendChild(line);
+            });
+          } else {
+            productCell.textContent = "No product details";
+          }
+
+          row.appendChild(productCell);
+
+          // Amount
+          row.appendChild(createCell(formatPrice(order.totalAmount)));
+
+          // Order status
+          const orderStatus = order.status || order.orderStatus || "Unknown";
+          const orderStatusCell = document.createElement("td");
+          orderStatusCell.appendChild(createBadge(orderStatus));
+          row.appendChild(orderStatusCell);
+
+          // Payment status
+          const paymentStatus = order.paymentStatus || "Unknown";
+          const paymentCell = document.createElement("td");
+          paymentCell.appendChild(createBadge(paymentStatus));
+          row.appendChild(paymentCell);
+
+          // Date
+          row.appendChild(createCell(formatDate(order.createdAt)));
+
+          ordersTable.appendChild(row);
+        });
+      }
+
+      function applyFilters() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const selectedStatus = statusFilter.value.toLowerCase();
+
+        const filteredOrders = allOrders.filter((order) => {
+          const customer = order.user || {};
+
+          const matchesSearch =
+            String(order._id || "")
+              .toLowerCase()
+              .includes(searchTerm) ||
+            String(customer.name || "")
+              .toLowerCase()
+              .includes(searchTerm) ||
+            String(customer.email || "")
+              .toLowerCase()
+              .includes(searchTerm);
+
+          const paymentStatus = String(
+            order.paymentStatus || "unknown",
+          ).toLowerCase();
+
+          const matchesStatus =
+            selectedStatus === "all" || paymentStatus === selectedStatus;
+
+          return matchesSearch && matchesStatus;
+        });
+
+        renderOrders(filteredOrders);
+      }
+
+      async function fetchOrders(page = 1) {
+        ordersTable.innerHTML = `
+      <tr>
+        <td colspan="7" class="loading-state">
+          Loading orders...
+        </td>
+      </tr>
+    `;
+
+        message.className = "message";
+        message.textContent = "";
+
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = "Loading...";
+
+        try {
+          const response = await apiFetch(
+            `${ORDERS_URL}?page=${page}&limit=${limit}`,
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Unable to retrieve orders.");
+          }
+
+          // Supports either response key while you transition the backend.
+          allOrders = data.orders || data.order || [];
+
+          currentPage = data.page || page;
+          totalPages = data.pages || 1;
+
+          totalOrders.textContent = data.total ?? allOrders.length;
+          pageOrders.textContent = allOrders.length;
+
+          paidOrders.textContent = allOrders.filter(
+            (order) =>
+              String(order.paymentStatus || "").toLowerCase() === "paid",
+          ).length;
+
+          pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+
+          prevBtn.disabled = currentPage <= 1;
+          nextBtn.disabled = currentPage >= totalPages;
+
+          applyFilters();
+        } catch (error) {
+          console.error("Fetch orders error:", error);
+
+          message.textContent = error.message;
+          message.className = "message error";
+
+          ordersTable.innerHTML = `
+        <tr>
+          <td colspan="7" class="empty-state">
+            Unable to load orders.
+          </td>
+        </tr>
+      `;
+        } finally {
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = "↻ Refresh Orders";
+        }
+      }
+
+      searchInput.addEventListener("input", applyFilters);
+      statusFilter.addEventListener("change", applyFilters);
+
+      prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+          fetchOrders(currentPage - 1);
+        }
+      });
+
+      nextBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+          fetchOrders(currentPage + 1);
+        }
+      });
+
+      refreshBtn.addEventListener("click", () => {
+        fetchOrders(currentPage);
+      });
+
+      async function initializePage() {
+        const authorized = await checkAdminAccess();
+
+        if (authorized) {
+          await fetchOrders();
+        }
+      }
+
+      initializePage();
+    </script>
+  </body>
+</html>

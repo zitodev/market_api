@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Our Products | ShopEase</title>
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="store-page">
+    <!-- Header -->
+    <header>
+      <nav class="navbar">
+        <a href="index.html" class="logo">Shop<span>Ease.</span></a>
+
+        <div class="nav-buttons" id="navButtons">
+          <a href="login.html" id="loginLink">Login</a>
+          <a href="register.html" id="registerLink">Sign Up</a>
+        </div>
+        <a href="adminDashboard.html">Back To Dashboard</a>
+
+        <a href="cart.html" class="register-btn">
+          My Cart (<span id="cartCount">0</span>)
+        </a>
+      </nav>
+    </header>
+
+    <!-- Products Section -->
+    <section class="products">
+      <div class="section-heading">
+        <p>EXPLORE OUR STORE</p>
+        <h2>Available Products</h2>
+        <span>Discover amazing products at affordable prices.</span>
+      </div>
+
+      <!-- Messages -->
+      <p id="message" aria-live="polite"></p>
+
+      <!-- Products will appear here -->
+      <div class="product-container" id="productList">
+        <p>Loading products...</p>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <button id="prevBtn" disabled>Previous</button>
+        <span id="pageInfo">Page 1</span>
+        <button id="nextBtn">Next</button>
+      </div>
+    </section>
+    <script src="api.js"></script>
+    <script>
+      // Fetch Products
+      let currentPage = 1;
+      const limit = 10;
+      let totalPages = 1;
+
+      const productList = document.getElementById("productList");
+      const nextBtn = document.getElementById("nextBtn");
+      const prevBtn = document.getElementById("prevBtn");
+      const pageInfo = document.getElementById("pageInfo");
+
+      // Fetch Products
+      async function fetchProducts(page = 1) {
+        try {
+          productList.innerHTML = "<p>Loading products...</p>";
+
+          const response = await apiFetch(
+            `${API_URL}/my-product?page=${page}&limit=${limit}`,
+            {
+              method: "GET",
+              credentials: "include",
+            },
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Failed to fetch products");
+          }
+
+          const products = data.product;
+
+          currentPage = data.page;
+          totalPages = data.pages;
+
+          productList.innerHTML = "";
+
+          if (!Array.isArray(products) || products.length === 0) {
+            productList.textContent = "No products available.";
+            return;
+          }
+
+          // Display Products
+          products.forEach((product) => {
+            const productItem = document.createElement("div");
+            productItem.classList.add("product-card");
+
+            // Product Image
+            if (product.image) {
+              const image = document.createElement("img");
+
+              image.src = product.image.startsWith("http")
+                ? product.image
+                : `http://localhost:3000${product.image}`;
+
+              image.alt = product.productName;
+              image.loading = "lazy";
+
+              productItem.appendChild(image);
+            }
+
+            // Product Information
+            const productInfo = document.createElement("div");
+            productInfo.classList.add("product-info");
+
+            const name = document.createElement("h3");
+            name.textContent = product.productName;
+
+            const description = document.createElement("p");
+            description.textContent = product.description;
+
+            const price = document.createElement("h4");
+            price.textContent = `₦${Number(product.price).toLocaleString("en-NG")}`;
+
+            const location = document.createElement("p");
+            location.textContent = `Location: ${product.location}`;
+
+            // Add to Cart Button
+            const cartButton = document.createElement("button");
+            cartButton.textContent = "Add to Cart";
+
+            cartButton.addEventListener("click", () => {
+              addToCart(product._id, cartButton);
+            });
+
+            productInfo.appendChild(name);
+            productInfo.appendChild(description);
+            productInfo.appendChild(price);
+            productInfo.appendChild(location);
+            productInfo.appendChild(cartButton);
+
+            productItem.appendChild(productInfo);
+            productList.appendChild(productItem);
+          });
+
+          // Update Pagination
+          pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+
+          prevBtn.disabled = currentPage <= 1;
+          nextBtn.disabled = currentPage >= totalPages;
+        } catch (error) {
+          console.error("Fetch Products Error:", error);
+          productList.textContent = error.message;
+        }
+      }
+
+      // Next Page
+      nextBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+          fetchProducts(currentPage + 1);
+        }
+      });
+
+      // Previous Page
+      prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+          fetchProducts(currentPage - 1);
+        }
+      });
+
+      // Add Product to Cart
+      async function addToCart(productId, button) {
+        const message = document.getElementById("message");
+
+        try {
+          button.disabled = true;
+          button.textContent = "Adding...";
+
+          const response = await apiFetch(`${API_URL}/add-to-cart`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify({
+              productId,
+              quantity: 1,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Unable to add product to cart");
+          }
+
+          message.textContent =
+            data.message || "Product added to cart successfully!";
+
+          message.className = "success-message";
+
+          // Update Cart Count
+          const cartCount = document.getElementById("cartCount");
+
+          if (cartCount) {
+            cartCount.textContent = Number(cartCount.textContent || 0) + 1;
+          }
+
+          button.textContent = "Added to Cart";
+        } catch (error) {
+          console.error("Cart Error:", error);
+
+          message.textContent = error.message;
+          message.className = "error-message";
+
+          button.textContent = "Add to Cart";
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      // Load Products When Page Opens
+      checkLoginStatus();
+      fetchProducts();
+    </script>
+  </body>
+</html>

@@ -1,14 +1,201 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <a href="register.html">Register Here</a>
-    <br>
-    
-    <a href="login.html">Login Here</a>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>ShopEase | Online Shopping</title>
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="store-page">
+    <!-- Navigation Bar -->
+    <header>
+      <nav class="navbar">
+        <a href="index.html" class="logo">Shop<span>Ease.</span></a>
+
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="#categories">Categories</a></li>
+          <li><a href="#products">Products</a></li>
+          <li><a href="#about">About Us</a></li>
+        </ul>
+
+        <div class="nav-buttons">
+          <a href="login.html" class="login-btn">Login</a>
+          <a href="register.html" class="register-btn">Sign Up</a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <p class="subtitle">WELCOME TO SHOPEASE</p>
+
+        <h1>Everything You Need, <span>All in One Place.</span></h1>
+
+        <p>
+          Discover amazing products at affordable prices. Shop your favourite
+          items and enjoy a convenient online shopping experience.
+        </p>
+
+        <a href="#products" class="shop-btn">Start Shopping</a>
+      </div>
+
+      <div class="hero-image">
+        <img
+          src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=900"
+          alt="Online shopping"
+        />
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories" id="categories">
+      <div class="section-heading">
+        <p>EXPLORE OUR STORE</p>
+        <h2>Shop By Category</h2>
+      </div>
+
+      <div class="category-container">
+        <div class="category-card">
+          <img
+            src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=500"
+            alt="Fashion"
+          />
+          <h3>Fashion</h3>
+        </div>
+
+        <div class="category-card">
+          <img
+            src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500"
+            alt="Electronics"
+          />
+          <h3>Electronics</h3>
+        </div>
+
+        <div class="category-card">
+          <img
+            src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+            alt="Shoes"
+          />
+          <h3>Shoes</h3>
+        </div>
+
+        <div class="category-card">
+          <img
+            src="https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?w=500"
+            alt="Accessories"
+          />
+          <h3>Accessories</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="products" id="products">
+      <div class="section-heading">
+        <p>OUR COLLECTION</p>
+        <h2>Featured Products</h2>
+        <span>Discover some of our popular products.</span>
+      </div>
+
+      <div class="product-container">
+        <div class="product-card">
+          <img
+            src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+            alt="Red sneakers"
+          />
+
+          <div class="product-info">
+            <h3>Classic Sneakers</h3>
+            <p>Comfortable everyday shoes.</p>
+            <h4>₦35,000</h4>
+            <a href="login.html">Shop Now</a>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <img
+            src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500"
+            alt="Headphones"
+          />
+
+          <div class="product-info">
+            <h3>Wireless Headphones</h3>
+            <p>Enjoy premium sound quality.</p>
+            <h4>₦45,000</h4>
+            <a href="login.html">Shop Now</a>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <img
+            src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"
+            alt="Wristwatch"
+          />
+
+          <div class="product-info">
+            <h3>Luxury Wristwatch</h3>
+            <p>Style meets elegance.</p>
+            <h4>₦28,000</h4>
+            <a href="login.html">Shop Now</a>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <img
+            src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500"
+            alt="Handbag"
+          />
+
+          <div class="product-info">
+            <h3>Fashion Handbag</h3>
+            <p>Perfect for every occasion.</p>
+            <h4>₦25,000</h4>
+            <a href="login.html">Shop Now</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+      <h2>Why Shop With Us?</h2>
+
+      <div class="about-container">
+        <div>
+          <h3>Quality Products</h3>
+          <p>We bring you carefully selected products.</p>
+        </div>
+
+        <div>
+          <h3>Affordable Prices</h3>
+          <p>Enjoy great products at competitive prices.</p>
+        </div>
+
+        <div>
+          <h3>Easy Shopping</h3>
+          <p>Enjoy a simple and convenient shopping experience.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <h2>ShopEase.</h2>
+
+      <p>Your trusted destination for online shopping.</p>
+
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+      </div>
+
+      <p class="copyright">&copy; 2026 ShopEase. All Rights Reserved.</p>
+    </footer>
+  </body>
 </html>

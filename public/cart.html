@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Shopping Cart</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="store-page">
+    <header class="navbar">
+      <div class="logo">ShopEase</div>
+
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">My Cart</a>
+      </nav>
+
+      <div class="nav-buttons" id="navButtons">
+        <a href="login.html" id="loginLink">Login</a>
+        <a href="register.html" id="registerLink">Sign Up</a>
+      </div>
+    </header>
+
+    <main class="cart-page">
+      <h1>My Shopping Cart</h1>
+
+      <p id="message"></p>
+
+      <div class="cart-layout">
+        <section id="cartItems" class="cart-items">
+          <p>Loading your cart...</p>
+        </section>
+
+        <aside class="cart-summary">
+          <h2>Order Summary</h2>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="subtotal">₦0</span>
+          </div>
+
+          <div class="summary-row">
+            <strong>Total</strong>
+            <strong id="total">₦0</strong>
+          </div>
+
+          <button id="checkoutBtn" onclick="checkout()">
+            Proceed to Checkout
+          </button>
+
+          <a href="products.html" class="continue-shopping">
+            Continue Shopping
+          </a>
+        </aside>
+      </div>
+      <section id="orderConfirmation" class="order-confirmation" hidden>
+        <h2>Order Confirmation</h2>
+
+        <p id="orderMessage"></p>
+
+        <div class="order-details">
+          <p><strong>Order ID:</strong> <span id="orderId"></span></p>
+          <p><strong>Customer:</strong> <span id="customerName"></span></p>
+          <p><strong>Email:</strong> <span id="customerEmail"></span></p>
+          <p><strong>Order Status:</strong> <span id="orderStatus"></span></p>
+        </div>
+
+        <h3>Products Ordered</h3>
+
+        <div id="orderedProducts"></div>
+
+        <div class="order-total">
+          <h3>Total Amount</h3>
+          <h2 id="orderTotal"></h2>
+        </div>
+
+        <button onclick="window.location.href = 'products.html'">
+          Continue Shopping
+        </button>
+      </section>
+    </main>
+    <script src="api.js"></script>
+    <script>
+      const cartItems = document.getElementById("cartItems");
+      const message = document.getElementById("message");
+
+      function formatPrice(price) {
+        return `₦${Number(price).toLocaleString("en-NG")}`;
+      }
+
+      function showMessage(text, type = "success") {
+        message.textContent = text;
+        message.className =
+          type === "success" ? "success-message" : "error-message";
+      }
+
+      async function fetchCart() {
+        try {
+          const response = await apiFetch(`${API_URL}/cart`, {
+            method: "GET",
+            credentials: "include",
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Unable to load cart");
+          }
+
+          if (!data.items || data.items.length === 0) {
+            renderEmptyCart();
+            return;
+          }
+
+          renderCart(data);
+        } catch (error) {
+          console.error("Cart error:", error);
+          cartItems.textContent = error.message;
+        }
+      }
+
+      function renderEmptyCart() {
+        cartItems.innerHTML = `
+                <div class="empty-cart">
+                    <h2>Your cart is empty</h2>
+                    <p>You haven't added any products yet.</p>
+                    <a href="products.html">Start Shopping</a>
+                </div>
+            `;
+
+        document.getElementById("subtotal").textContent = "₦0";
+        document.getElementById("total").textContent = "₦0";
+        document.getElementById("checkoutBtn").disabled = true;
+      }
+
+      function renderCart(cart) {
+        cartItems.innerHTML = "";
+
+        let calculatedTotal = 0;
+
+        cart.items.forEach((item) => {
+          const product = item.product;
+
+          if (!product) return;
+
+          const price = Number(product.price) || 0;
+          const quantity = Number(item.quantity) || 0;
+          const itemTotal = price * quantity;
+
+          calculatedTotal += itemTotal;
+
+          const itemElement = document.createElement("div");
+          itemElement.className = "cart-item";
+
+          const details = document.createElement("div");
+          details.className = "cart-item-details";
+
+          const name = document.createElement("h3");
+          name.textContent = product.productName;
+
+          const priceText = document.createElement("p");
+          priceText.textContent = formatPrice(price);
+
+          const quantityControls = document.createElement("div");
+          quantityControls.className = "quantity-controls";
+
+          const decreaseButton = document.createElement("button");
+          decreaseButton.textContent = "-";
+          decreaseButton.disabled = quantity <= 1;
+          decreaseButton.addEventListener("click", () => {
+            updateQuantity(product._id, quantity - 1);
+          });
+
+          const quantityText = document.createElement("span");
+          quantityText.textContent = quantity;
+
+          const increaseButton = document.createElement("button");
+          increaseButton.textContent = "+";
+          increaseButton.addEventListener("click", () => {
+            updateQuantity(product._id, quantity + 1);
+          });
+
+          quantityControls.append(decreaseButton, quantityText, increaseButton);
+
+          const itemTotalText = document.createElement("p");
+          itemTotalText.textContent = `Total: ${formatPrice(itemTotal)}`;
+
+          const removeButton = document.createElement("button");
+          removeButton.textContent = "Remove";
+          removeButton.className = "remove-button";
+          removeButton.addEventListener("click", () => {
+            removeItem(product._id);
+          });
+
+          details.append(
+            name,
+            priceText,
+            quantityControls,
+            itemTotalText,
+            removeButton,
+          );
+
+          itemElement.appendChild(details);
+          cartItems.appendChild(itemElement);
+        });
+
+        document.getElementById("subtotal").textContent =
+          formatPrice(calculatedTotal);
+
+        document.getElementById("total").textContent =
+          formatPrice(calculatedTotal);
+
+        document.getElementById("checkoutBtn").disabled = calculatedTotal <= 0;
+      }
+
+      async function updateQuantity(productId, quantity) {
+        try {
+          const response = await apiFetch(`${API_URL}/update-cart`, {
+            method: "PUT",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              productId,
+              quantity,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Failed to update quantity");
+          }
+
+          showMessage("Cart updated successfully");
+          fetchCart();
+        } catch (error) {
+          showMessage(error.message, "error");
+        }
+      }
+
+      async function removeItem(productId) {
+        try {
+          const response = await apiFetch(
+            `${API_URL}/remove-from-cart/${productId}`,
+            {
+              method: "DELETE",
+              credentials: "include",
+            },
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Failed to remove product");
+          }
+
+          showMessage("Product removed from cart");
+          fetchCart();
+        } catch (error) {
+          showMessage(error.message, "error");
+        }
+      }
+
+      async function checkout() {
+        const checkoutButton = document.getElementById("checkoutBtn");
+
+        try {
+          checkoutButton.disabled = true;
+          checkoutButton.textContent = "Processing...";
+
+          const response = await apiFetch(`${API_URL}/checkout`, {
+            method: "POST",
+            credentials: "include",
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Checkout failed");
+          }
+
+          // Display the order details
+          displayOrder(data.order, data.message);
+
+          // Hide the shopping cart after successful checkout
+          document.querySelector(".cart-layout").style.display = "none";
+        } catch (error) {
+          showMessage(error.message, "error");
+        } finally {
+          checkoutButton.disabled = false;
+          checkoutButton.textContent = "Proceed to Checkout";
+        }
+      }
+
+      function displayOrder(order, message) {
+        const confirmation = document.getElementById("orderConfirmation");
+        const orderedProducts = document.getElementById("orderedProducts");
+
+        confirmation.hidden = false;
+
+        document.getElementById("orderMessage").textContent = message;
+
+        document.getElementById("orderId").textContent = order._id;
+
+        document.getElementById("customerName").textContent =
+          order.user?.name || "Customer";
+
+        document.getElementById("customerEmail").textContent =
+          order.user?.email || "Not available";
+
+        document.getElementById("orderStatus").textContent = order.status;
+
+        orderedProducts.innerHTML = "";
+
+        order.items.forEach((item) => {
+          const product = item.product;
+
+          if (!product) return;
+
+          const price = Number(product.price) || 0;
+          const quantity = Number(item.quantity) || 0;
+          const subtotal = price * quantity;
+
+          const productDiv = document.createElement("div");
+          productDiv.className = "ordered-product";
+
+          const name = document.createElement("h4");
+          name.textContent = product.productName;
+
+          const priceText = document.createElement("p");
+          priceText.textContent = `Unit Price: ${formatPrice(price)}`;
+
+          const quantityText = document.createElement("p");
+          quantityText.textContent = `Quantity: ${quantity}`;
+
+          const subtotalText = document.createElement("p");
+          subtotalText.textContent = `Subtotal: ${formatPrice(subtotal)}`;
+
+          productDiv.append(name, priceText, quantityText, subtotalText);
+
+          orderedProducts.appendChild(productDiv);
+        });
+
+        document.getElementById("orderTotal").textContent = formatPrice(
+          order.totalAmount,
+        );
+
+        confirmation.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+
+      checkLoginStatus();
+      fetchCart();
+    </script>
+  </body>
+</html>
