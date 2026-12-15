@@ -7,7 +7,11 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body class="auth-page">
-    <form id="loginForm" action="/api/auth/login" method="POST">
+    <form
+      id="loginForm"
+      action="https://shopease-hlee.onrender.com/api/auth/login"
+      method="POST"
+    >
       <span><a href="index.html">Home</a></span>
       <h1>Login</h1>
       <label for="email">Email:</label>
@@ -49,7 +53,7 @@
 
           try {
             const response = await fetch(
-              "http://localhost:3000/api/auth/login",
+              "https://shopease-hlee.onrender.com/api/auth/login",
               {
                 method: "POST",
                 headers: {

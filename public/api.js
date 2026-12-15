@@ -1,6 +1,6 @@
-const API_URL = "http://localhost:3000/api/products";
+const API_URL = "https://shopease-hlee.onrender.com/api/products";
 
-const AUTH_URL = "http://localhost:3000/api/auth";
+const AUTH_URL = "https://shopease-hlee.onrender.com/api/auth";
 
 // Prevent multiple refresh requests at the same time
 let refreshPromise = null;

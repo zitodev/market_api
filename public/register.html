@@ -88,10 +88,13 @@
           formData.append("passport", passport);
 
           try {
-            const response = await fetch("/api/auth/register", {
-              method: "POST",
-              body: formData,
-            });
+            const response = await fetch(
+              "https://shopease-hlee.onrender.com/api/auth/register",
+              {
+                method: "POST",
+                body: formData,
+              },
+            );
 
             const data = await response.json();
 
